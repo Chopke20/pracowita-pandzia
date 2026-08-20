@@ -1,0 +1,153 @@
+.page {
+  position: relative;
+  width: 100%;
+  max-width: 560px;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  padding: max(14px, env(safe-area-inset-top)) 14px
+    max(10px, env(safe-area-inset-bottom));
+}
+
+.header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.header h1 {
+  margin: 0;
+  font-size: 1.6rem;
+  font-weight: 800;
+  color: var(--ink);
+}
+
+.streak {
+  margin: 0;
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.summary {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.summary > div {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  align-items: center;
+  text-align: center;
+  background: var(--ink);
+  border-radius: var(--radius-sm);
+  padding: 11px 6px;
+}
+
+.summaryValue {
+  font-size: 1.12rem;
+  font-weight: 800;
+  color: var(--fur);
+  font-variant-numeric: tabular-nums;
+}
+
+.summaryLabel {
+  font-size: 0.7rem;
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--teal-light);
+}
+
+.list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.card {
+  display: flex;
+  gap: 13px;
+  align-items: center;
+  background: var(--paper);
+  border: var(--line-thin);
+  border-radius: var(--radius);
+  padding: 13px;
+  box-shadow: var(--pop-sm);
+}
+
+.card h2 {
+  margin: 0 0 3px;
+  font-size: 1.08rem;
+  font-weight: 800;
+}
+
+.card p {
+  margin: 0;
+  font-size: 0.9rem;
+  color: var(--muted);
+  line-height: 1.35;
+}
+
+.emoji {
+  flex: 0 0 auto;
+  width: 54px;
+  height: 54px;
+  display: grid;
+  place-items: center;
+  font-size: 1.7rem;
+  border: var(--line-thin);
+  border-radius: 50%;
+  background: var(--sheet-warm);
+}
+
+.earned {
+  border-color: var(--ink);
+}
+
+.earned .emoji {
+  background: var(--gold);
+}
+
+.locked {
+  opacity: 0.66;
+}
+
+.meta {
+  margin-top: 5px !important;
+  font-weight: 800;
+  color: var(--teal-dark) !important;
+}
+
+.nav {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-top: auto;
+  padding-top: 14px;
+}
+
+.nav button {
+  min-height: 52px;
+  border: var(--line-thin);
+  border-radius: var(--radius-sm);
+  background: var(--paper);
+  font-weight: 800;
+  font-size: 1rem;
+  cursor: pointer;
+  box-shadow: var(--pop-sm);
+}
+
+.navActive {
+  background: var(--ink) !important;
+  color: var(--fur);
+  border-color: var(--ink) !important;
+}

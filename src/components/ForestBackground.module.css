@@ -1,0 +1,62 @@
+/* Scena wypełnia cały ekran, żeby na szerokim monitorze wąska kolumna
+   treści nie odcinała się jaśniejszym prostokątem od tła. */
+.scene {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.mist {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(
+      ellipse 70% 40% at 50% 12%,
+      rgba(255, 255, 255, 0.6),
+      transparent 65%
+    ),
+    radial-gradient(
+      ellipse 60% 30% at 20% 62%,
+      rgba(255, 255, 255, 0.34),
+      transparent 70%
+    );
+}
+
+/* Znak "skupienie" jak na arkuszu z Pandzią */
+.kanji {
+  position: absolute;
+  top: 8%;
+  left: 50%;
+  translate: 190px 0;
+  font-size: clamp(3rem, 9vw, 5.5rem);
+  font-weight: 700;
+  line-height: 0.95;
+  writing-mode: vertical-rl;
+  color: var(--charcoal);
+  opacity: 0.06;
+  user-select: none;
+}
+
+.ground {
+  position: absolute;
+  left: -10%;
+  right: -10%;
+  bottom: 0;
+  height: 30%;
+  background: linear-gradient(
+    180deg,
+    transparent,
+    rgba(93, 122, 107, 0.16) 55%,
+    rgba(70, 96, 79, 0.24)
+  );
+}
+
+.stalk {
+  position: absolute;
+  bottom: 0;
+  width: auto;
+  transform-origin: bottom center;
+  opacity: 0.34;
+}

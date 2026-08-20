@@ -1,0 +1,76 @@
+.wrap {
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+  width: 100%;
+  height: clamp(180px, 34vh, 300px);
+}
+
+@media (max-height: 900px) {
+  .wrap {
+    height: clamp(130px, 25vh, 240px);
+  }
+}
+
+.img {
+  max-width: min(88%, 320px);
+  max-height: 100%;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+.idle .img {
+  animation: breathe 4s ease-in-out infinite;
+}
+
+.working .img {
+  animation: ready 2.4s ease-in-out infinite;
+}
+
+.celebrating .img {
+  animation: cheer 0.8s ease-in-out 3;
+}
+
+@keyframes breathe {
+  0%,
+  100% {
+    transform: translateY(0) scale(1);
+  }
+  50% {
+    transform: translateY(-4px) scale(1.015);
+  }
+}
+
+@keyframes ready {
+  0%,
+  100% {
+    transform: translateY(0) rotate(0deg);
+  }
+  50% {
+    transform: translateY(-3px) rotate(-1deg);
+  }
+}
+
+@keyframes cheer {
+  0%,
+  100% {
+    transform: translateY(0) scale(1);
+  }
+  40% {
+    transform: translateY(-16px) scale(1.04);
+  }
+  70% {
+    transform: translateY(-4px) scale(1.01);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .idle .img,
+  .working .img,
+  .celebrating .img {
+    animation: none;
+  }
+}

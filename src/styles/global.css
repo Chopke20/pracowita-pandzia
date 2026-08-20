@@ -1,0 +1,153 @@
+/*
+ * Paleta wzięta bezpośrednio z ilustracji Pandzi:
+ * strój ninja (charcoal), kremowa biel futra, teal opaski,
+ * drewno bokkena i złoto gwiazdek.
+ */
+:root {
+  --ink: #232a33;
+  --ink-line: #2f3742;
+  --charcoal: #3d4450;
+  --charcoal-soft: #56606e;
+  --muted: #6f7b88;
+
+  --fur: #f4f2ea;
+  --paper: #fbfaf5;
+  --sheet: #cdccc8;
+  --sheet-warm: #dedcd6;
+
+  --teal: #5d7a6b;
+  --teal-dark: #46604f;
+  --teal-light: #8fa89a;
+  --plate: #c8d6ce;
+
+  --wood: #c4a574;
+  --wood-dark: #a8865a;
+  --gold: #e8c547;
+  --rose: #d98b7e;
+  --danger: #b8503f;
+
+  /* Kontur i cień w stylu ilustracji: gruba kreska + twardy offset */
+  --line: 3px solid var(--ink-line);
+  --line-thin: 2px solid var(--ink-line);
+  --pop: 0 4px 0 var(--ink-line);
+  --pop-sm: 0 3px 0 var(--ink-line);
+  --radius: 20px;
+  --radius-sm: 14px;
+
+  color: var(--ink);
+  font-family:
+    'Nunito',
+    'Arial Rounded MT Bold',
+    'Segoe UI',
+    system-ui,
+    -apple-system,
+    BlinkMacSystemFont,
+    sans-serif;
+  font-size: 18px;
+  line-height: 1.4;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  min-height: 100%;
+}
+
+body {
+  min-height: 100dvh;
+  overscroll-behavior: none;
+  color: var(--ink);
+  /* Ciepły szary arkusza, na którym narysowano Pandzię */
+  background:
+    radial-gradient(
+      ellipse 80% 50% at 50% 0%,
+      rgba(255, 255, 255, 0.55),
+      transparent 60%
+    ),
+    linear-gradient(180deg, #d8d7d2 0%, #cdccc8 55%, #c2c4bd 100%);
+  background-attachment: fixed;
+}
+
+/* Aplikacja jest projektowana na tablet w pionie — na szerokim ekranie
+   trzymamy wąską kolumnę zamiast rozciągać interfejs. */
+#root {
+  min-height: 100dvh;
+  display: flex;
+  justify-content: center;
+}
+
+button,
+input,
+select {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  -webkit-tap-highlight-color: transparent;
+}
+
+button:focus-visible,
+input:focus-visible,
+select:focus-visible {
+  outline: 3px solid var(--gold);
+  outline-offset: 2px;
+}
+
+.boot {
+  min-height: 100dvh;
+  display: grid;
+  place-items: center;
+  font-weight: 800;
+  font-size: 1.2rem;
+  color: var(--charcoal);
+}
+
+.updateBanner {
+  position: fixed;
+  top: max(8px, env(safe-area-inset-top));
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 100;
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  background: var(--paper);
+  border: var(--line);
+  border-radius: var(--radius-sm);
+  padding: 8px 12px;
+  box-shadow: var(--pop);
+  font-weight: 700;
+  font-size: 0.95rem;
+}
+
+.updateBanner button {
+  border: none;
+  border-radius: 10px;
+  background: var(--teal);
+  color: var(--paper);
+  font-weight: 800;
+  min-height: 40px;
+  padding: 0 14px;
+  cursor: pointer;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

@@ -1,0 +1,205 @@
+.page {
+  position: relative;
+  width: 100%;
+  max-width: 560px;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  padding: max(10px, env(safe-area-inset-top)) 14px
+    max(10px, env(safe-area-inset-bottom));
+}
+
+.header {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+}
+
+.topLeft {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+}
+
+.iconBtn {
+  flex: 0 0 auto;
+  width: 46px;
+  height: 46px;
+  border: var(--line-thin);
+  border-radius: var(--radius-sm);
+  background: var(--paper);
+  color: var(--teal-dark);
+  font-size: 1.2rem;
+  font-weight: 800;
+  cursor: pointer;
+  touch-action: manipulation;
+  box-shadow: var(--pop-sm);
+}
+
+.brand {
+  min-width: 0;
+}
+
+.brandTitle {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 800;
+  letter-spacing: 0.01em;
+  color: var(--ink);
+  white-space: nowrap;
+}
+
+.brandSub {
+  margin: 0;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.main {
+  position: relative;
+  z-index: 2;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 10px 0 12px;
+}
+
+/* Pandzia zajmuje wolną wysokość, a sterowanie zostaje w zasięgu kciuka */
+.stage {
+  flex: 1;
+  min-height: 200px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+}
+
+.goals {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  background: rgba(251, 250, 245, 0.86);
+  border: var(--line-thin);
+  border-radius: var(--radius-sm);
+  padding: 9px 11px;
+  backdrop-filter: blur(4px);
+}
+
+.goalRow {
+  display: grid;
+  grid-template-columns: minmax(78px, 108px) 1fr auto;
+  gap: 9px;
+  align-items: center;
+  font-size: 0.86rem;
+  font-weight: 800;
+}
+
+.goalName {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.track {
+  height: 13px;
+  border: var(--line-thin);
+  border-radius: 999px;
+  background: var(--sheet-warm);
+  overflow: hidden;
+}
+
+.fill {
+  height: 100%;
+  border-radius: 999px 0 0 999px;
+  transition: width 0.3s ease;
+}
+
+.done {
+  border-radius: 999px;
+}
+
+.goalMeta {
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.nav {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  padding-top: 4px;
+}
+
+.nav button {
+  min-height: 52px;
+  border: var(--line-thin);
+  border-radius: var(--radius-sm);
+  background: rgba(251, 250, 245, 0.9);
+  font-weight: 800;
+  font-size: 1rem;
+  cursor: pointer;
+  box-shadow: var(--pop-sm);
+}
+
+.navActive {
+  background: var(--ink) !important;
+  color: var(--fur);
+  border-color: var(--ink) !important;
+}
+
+/* Na wąskim telefonie nagłówek musi zmieścić się w jednym rzędzie */
+@media (max-width: 440px) {
+  .brand {
+    display: none;
+  }
+
+  .iconBtn {
+    width: 42px;
+    height: 42px;
+  }
+}
+
+/* Niski ekran: sterowanie musi zostać widoczne bez przewijania */
+@media (max-height: 900px) {
+  .stage {
+    min-height: 150px;
+    gap: 12px;
+  }
+
+  .main {
+    gap: 9px;
+    padding: 6px 0 8px;
+  }
+
+  .goals {
+    gap: 5px;
+    padding: 7px 10px;
+  }
+
+  .nav button {
+    min-height: 46px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fill {
+    transition: none;
+  }
+}

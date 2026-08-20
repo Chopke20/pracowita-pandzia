@@ -1,0 +1,112 @@
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  background: rgba(35, 42, 51, 0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 14px;
+  overflow-y: auto;
+}
+
+.card {
+  width: min(400px, 100%);
+  background: var(--paper);
+  border: var(--line);
+  border-radius: var(--radius);
+  padding: 18px;
+  box-shadow: var(--pop);
+}
+
+.card h2 {
+  margin: 0 0 12px;
+  font-size: 1.3rem;
+  font-weight: 800;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-weight: 800;
+  font-size: 0.9rem;
+  margin-bottom: 12px;
+}
+
+.field input {
+  min-height: 50px;
+  border: var(--line-thin);
+  border-radius: 12px;
+  padding: 0 13px;
+  font-size: 1.05rem;
+  font-weight: 700;
+  background: #fff;
+}
+
+.section {
+  margin: 6px 0;
+  font-weight: 800;
+  font-size: 0.9rem;
+}
+
+.palette {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin-bottom: 12px;
+}
+
+.palette button {
+  width: 50px;
+  height: 50px;
+  border: var(--line-thin);
+  border-radius: 12px;
+  background: var(--sheet-warm);
+  font-size: 1.4rem;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.swatch {
+  font-size: 0 !important;
+}
+
+.selected {
+  outline: 3px solid var(--gold);
+  outline-offset: 2px;
+}
+
+.actions {
+  display: flex;
+  gap: 9px;
+  margin-top: 6px;
+}
+
+.primary,
+.secondary {
+  flex: 1;
+  min-height: 50px;
+  border: var(--line-thin);
+  border-radius: 12px;
+  font-weight: 800;
+  font-size: 0.98rem;
+  cursor: pointer;
+  box-shadow: var(--pop-sm);
+}
+
+.primary {
+  background: var(--teal);
+  color: var(--paper);
+}
+
+.secondary {
+  background: var(--sheet-warm);
+}
+
+.error {
+  margin: 0 0 8px;
+  color: var(--danger);
+  font-weight: 800;
+  font-size: 0.9rem;
+}

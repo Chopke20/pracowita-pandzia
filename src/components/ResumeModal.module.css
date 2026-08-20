@@ -1,0 +1,63 @@
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 45;
+  background: rgba(35, 42, 51, 0.55);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 14px;
+}
+
+.card {
+  width: min(420px, 100%);
+  background: var(--paper);
+  border: var(--line);
+  border-radius: var(--radius);
+  padding: 20px;
+  box-shadow: var(--pop);
+}
+
+.card h2 {
+  margin: 0 0 10px;
+  font-size: 1.25rem;
+  font-weight: 800;
+}
+
+.card p {
+  margin: 0 0 16px;
+  line-height: 1.45;
+  font-size: 1rem;
+}
+
+.actions {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.primary,
+.secondary,
+.danger {
+  min-height: 54px;
+  border: var(--line-thin);
+  border-radius: 12px;
+  font-weight: 800;
+  font-size: 1.02rem;
+  cursor: pointer;
+  box-shadow: var(--pop-sm);
+}
+
+.primary {
+  background: var(--teal);
+  color: var(--paper);
+}
+
+.secondary {
+  background: var(--sheet-warm);
+}
+
+.danger {
+  background: #f0d8d3;
+  color: var(--danger);
+}

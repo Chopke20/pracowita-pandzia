@@ -1,0 +1,196 @@
+.page {
+  width: 100%;
+  max-width: 620px;
+  min-height: 100dvh;
+  padding: max(14px, env(safe-area-inset-top)) 14px
+    max(18px, env(safe-area-inset-bottom));
+}
+
+.header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.header h1 {
+  margin: 0;
+  font-size: 1.5rem;
+  font-weight: 800;
+  color: var(--ink);
+}
+
+.back {
+  min-height: 48px;
+  padding: 0 16px;
+  border: var(--line-thin);
+  border-radius: var(--radius-sm);
+  background: var(--ink);
+  color: var(--fur);
+  font-weight: 800;
+  cursor: pointer;
+  box-shadow: var(--pop-sm);
+}
+
+.section {
+  background: var(--paper);
+  border: var(--line-thin);
+  border-radius: var(--radius);
+  padding: 14px;
+  margin-bottom: 12px;
+  box-shadow: var(--pop-sm);
+}
+
+.section h2 {
+  margin: 0 0 12px;
+  font-size: 1.1rem;
+  font-weight: 800;
+}
+
+.chart {
+  display: flex;
+  align-items: flex-end;
+  gap: 6px;
+  height: 148px;
+  margin-bottom: 8px;
+}
+
+.barCol {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  height: 100%;
+  gap: 5px;
+}
+
+.barTrack {
+  flex: 1;
+  width: 100%;
+  background: var(--sheet-warm);
+  border: var(--line-thin);
+  border-radius: 10px;
+  display: flex;
+  align-items: flex-end;
+  overflow: hidden;
+}
+
+.barFill {
+  width: 100%;
+  background: linear-gradient(180deg, var(--teal-light), var(--teal));
+  min-height: 3px;
+}
+
+.barLabel {
+  font-size: 0.72rem;
+  font-weight: 800;
+  text-transform: capitalize;
+  color: var(--muted);
+}
+
+.barValue {
+  font-size: 0.74rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  color: var(--charcoal);
+}
+
+.chartNote {
+  margin: 0 0 10px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--muted);
+}
+
+.dayList {
+  margin: 0;
+  padding-left: 18px;
+  color: var(--muted);
+  font-size: 0.88rem;
+}
+
+.goals,
+.catList,
+.sessionList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.goalRow {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  font-weight: 800;
+  font-size: 0.95rem;
+}
+
+.goalRow input,
+.filter select,
+.editInput {
+  min-height: 46px;
+  min-width: 88px;
+  border: var(--line-thin);
+  border-radius: 12px;
+  padding: 0 10px;
+  font-size: 1rem;
+  font-weight: 700;
+  background: #fff;
+}
+
+.catList li,
+.sessionList li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 0;
+  font-size: 0.92rem;
+  border-bottom: 1px solid var(--sheet-warm);
+}
+
+.rowActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.rowActions button,
+.backup button {
+  min-height: 42px;
+  padding: 0 12px;
+  border: var(--line-thin);
+  border-radius: 12px;
+  background: var(--sheet-warm);
+  font-weight: 800;
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+
+.filter {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-weight: 800;
+  margin-bottom: 12px;
+}
+
+.backup {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 12px 0;
+}
+
+.note {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.86rem;
+  line-height: 1.45;
+}
