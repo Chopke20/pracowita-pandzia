@@ -208,6 +208,20 @@ function addMonthsToKey(yearMonth: string, delta: number): string {
   return `${yy}-${mm}`
 }
 
+/** Poniedziałek tygodnia zawierającego `dateKey` (tydzień PL: pn–nd). */
+export function startOfWeekMonday(dateKey: string): string {
+  const d = parseLocalDateKey(dateKey)
+  const daysSinceMonday = (d.getDay() + 6) % 7
+  d.setDate(d.getDate() - daysSinceMonday)
+  return toLocalDateKey(d.getTime(), d)
+}
+
+/** Liczba dni w miesiącu YYYY-MM-DD. */
+export function daysInMonthForKey(dateKey: string): number {
+  const [y, m] = dateKey.split('-').map(Number)
+  return new Date(y, m, 0).getDate()
+}
+
 /** Godziny dzisiejszego dnia (0–23). */
 export function statsForDay(
   sessions: Session[],
@@ -249,14 +263,16 @@ export function lastSevenDays(
   }))
 }
 
+/** Bieżący tydzień kalendarzowy: poniedziałek → niedziela. */
 export function statsForWeek(
   sessions: Session[],
   categories: Category[],
   todayKey: string,
 ): StatsBucket[] {
+  const monday = startOfWeekMonday(todayKey)
   const result: StatsBucket[] = []
-  for (let i = 6; i >= 0; i -= 1) {
-    const date = addDaysToKey(todayKey, -i)
+  for (let i = 0; i < 7; i += 1) {
+    const date = addDaysToKey(monday, i)
     const daySessions = sessionsOnDate(sessions, date)
     const { totalSeconds, secondsByCategory } = accumulateSessions(
       daySessions,
@@ -273,24 +289,25 @@ export function statsForWeek(
   return result
 }
 
-/** Ostatnie 30 dni włącznie z dziś. */
+/** Bieżący miesiąc kalendarzowy: od 1. do ostatniego dnia. */
 export function statsForMonth(
   sessions: Session[],
   categories: Category[],
   todayKey: string,
 ): StatsBucket[] {
+  const [y, m] = todayKey.split('-').map(Number)
+  const days = daysInMonthForKey(todayKey)
   const result: StatsBucket[] = []
-  for (let i = 29; i >= 0; i -= 1) {
-    const date = addDaysToKey(todayKey, -i)
+  for (let day = 1; day <= days; day += 1) {
+    const date = `${y}-${String(m).padStart(2, '0')}-${String(day).padStart(2, '0')}`
     const daySessions = sessionsOnDate(sessions, date)
     const { totalSeconds, secondsByCategory } = accumulateSessions(
       daySessions,
       categories,
     )
-    const d = parseLocalDateKey(date)
     result.push({
       key: date,
-      label: String(d.getDate()),
+      label: String(day),
       totalSeconds,
       secondsByCategory,
     })
@@ -374,11 +391,11 @@ export const STATS_RANGE_META: Record<
   },
   week: {
     title: 'Statystyki tygodnia',
-    note: 'Minuty łącznie, ostatnie 7 dni',
+    note: 'Minuty łącznie, bieżący tydzień (poniedziałek–niedziela)',
   },
   month: {
     title: 'Statystyki miesiąca',
-    note: 'Minuty łącznie, ostatnie 30 dni',
+    note: 'Minuty łącznie, bieżący miesiąc od 1. dnia',
   },
   year: {
     title: 'Statystyki roku',

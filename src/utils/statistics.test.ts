@@ -201,10 +201,14 @@ describe('statistics / timer math', () => {
 
     const week = statsBucketsForRange('week', sessions, categories, today)
     expect(week).toHaveLength(7)
+    expect(week[0].key).toBe('2026-08-17') // poniedziałek
+    expect(week[6].key).toBe('2026-08-23') // niedziela
     expect(sumBucketSeconds(week)).toBe(75 * 60)
 
     const month = statsBucketsForRange('month', sessions, categories, today)
-    expect(month).toHaveLength(30)
+    expect(month).toHaveLength(31) // sierpień
+    expect(month[0].key).toBe('2026-08-01')
+    expect(month[30].key).toBe('2026-08-31')
     expect(sumBucketSeconds(month)).toBe(75 * 60)
 
     const year = statsBucketsForRange('year', sessions, categories, today)
