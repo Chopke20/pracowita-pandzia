@@ -5,6 +5,7 @@ import {
   STORAGE_KEY,
 } from '../utils/storage'
 import {
+  categoryTotalsFromBuckets,
   computeStreak,
   formatMinutesLabel,
   fullMinutesFromSeconds,
@@ -12,6 +13,8 @@ import {
   plantCountFromTotalSeconds,
   secondsBetween,
   shootsFromSessions,
+  statsBucketsForRange,
+  sumBucketSeconds,
   toLocalDateKey,
 } from '../utils/statistics'
 import type { Session } from '../types'
@@ -142,6 +145,77 @@ describe('statistics / timer math', () => {
     })
     expect(live[0].doneMinutes).toBe(8)
     expect(live[0].ratio).toBeCloseTo(8 / 20)
+  })
+
+  it('builds day / week / month / year stats buckets', () => {
+    const categories = [
+      {
+        id: 'reading',
+        name: 'Czytanie',
+        emoji: '📖',
+        color: '#5D7A6B',
+        builtin: true,
+        archived: false,
+      },
+      {
+        id: 'lessons',
+        name: 'Lekcje',
+        emoji: '✏️',
+        color: '#C08A4E',
+        builtin: true,
+        archived: false,
+      },
+    ]
+    const today = '2026-08-20'
+    const sessions: Session[] = [
+      {
+        id: '1',
+        categoryId: 'reading',
+        startTimestamp: new Date(2026, 7, 20, 9, 0).getTime(),
+        endTimestamp: new Date(2026, 7, 20, 9, 30).getTime(),
+        durationSeconds: 30 * 60,
+        date: today,
+      },
+      {
+        id: '2',
+        categoryId: 'lessons',
+        startTimestamp: new Date(2026, 7, 19, 12, 0).getTime(),
+        endTimestamp: new Date(2026, 7, 19, 12, 45).getTime(),
+        durationSeconds: 45 * 60,
+        date: '2026-08-19',
+      },
+      {
+        id: '3',
+        categoryId: 'reading',
+        startTimestamp: new Date(2026, 6, 3, 10, 0).getTime(),
+        endTimestamp: new Date(2026, 6, 3, 11, 0).getTime(),
+        durationSeconds: 60 * 60,
+        date: '2026-07-03',
+      },
+    ]
+
+    const day = statsBucketsForRange('day', sessions, categories, today)
+    expect(day).toHaveLength(24)
+    expect(day[9].totalSeconds).toBe(30 * 60)
+    expect(sumBucketSeconds(day)).toBe(30 * 60)
+
+    const week = statsBucketsForRange('week', sessions, categories, today)
+    expect(week).toHaveLength(7)
+    expect(sumBucketSeconds(week)).toBe(75 * 60)
+
+    const month = statsBucketsForRange('month', sessions, categories, today)
+    expect(month).toHaveLength(30)
+    expect(sumBucketSeconds(month)).toBe(75 * 60)
+
+    const year = statsBucketsForRange('year', sessions, categories, today)
+    expect(year).toHaveLength(12)
+    expect(sumBucketSeconds(year)).toBe(135 * 60)
+
+    const cats = categoryTotalsFromBuckets(week, categories)
+    expect(cats).toEqual([
+      { categoryId: 'reading', totalSeconds: 30 * 60 },
+      { categoryId: 'lessons', totalSeconds: 45 * 60 },
+    ])
   })
 })
 

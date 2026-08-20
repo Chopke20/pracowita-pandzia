@@ -49,16 +49,80 @@
   font-weight: 800;
 }
 
+.rangeTabs {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+  margin-bottom: 12px;
+}
+
+.rangeTab,
+.rangeTabActive {
+  min-height: 44px;
+  border: var(--line-thin);
+  border-radius: 12px;
+  font-weight: 800;
+  font-size: 0.88rem;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.rangeTab {
+  background: var(--sheet-warm);
+  color: var(--ink);
+}
+
+.rangeTabActive {
+  background: var(--ink);
+  color: var(--fur);
+  box-shadow: var(--pop-sm);
+}
+
+.rangeTotal {
+  margin: 0 0 10px;
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--charcoal);
+}
+
+.subheading {
+  margin: 12px 0 6px;
+  font-size: 0.95rem;
+  font-weight: 800;
+  color: var(--ink);
+}
+
 .chart {
   display: flex;
   align-items: flex-end;
   gap: 6px;
   height: 148px;
   margin-bottom: 8px;
+  overflow-x: auto;
+}
+
+.chartDense {
+  gap: 3px;
+}
+
+.chartDense .barValue {
+  font-size: 0.62rem;
+}
+
+.chartDense .barLabel {
+  font-size: 0.58rem;
+}
+
+.emptyChart {
+  margin: auto;
+  color: var(--muted);
+  font-weight: 700;
+  font-size: 0.9rem;
 }
 
 .barCol {
-  flex: 1;
+  flex: 1 1 0;
+  min-width: 18px;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -109,6 +173,11 @@
   padding-left: 18px;
   color: var(--muted);
   font-size: 0.88rem;
+}
+
+.detailList {
+  max-height: 180px;
+  overflow-y: auto;
 }
 
 .goals,

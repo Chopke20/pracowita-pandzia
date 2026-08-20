@@ -162,33 +162,228 @@ export interface DayBucket {
   totalSeconds: number
 }
 
-/** Ostatnie 7 dni włącznie z dziś (od najstarszego) */
+/** Uniwersalny słupek wykresu (godzina / dzień / miesiąc). */
+export interface StatsBucket {
+  key: string
+  label: string
+  totalSeconds: number
+  secondsByCategory: Record<string, number>
+}
+
+export type StatsRange = 'day' | 'week' | 'month' | 'year'
+
+function emptyCategoryMap(categories: Category[]): Record<string, number> {
+  const map: Record<string, number> = {}
+  for (const cat of categories) map[cat.id] = 0
+  return map
+}
+
+function accumulateSessions(
+  sessions: Session[],
+  categories: Category[],
+): { totalSeconds: number; secondsByCategory: Record<string, number> } {
+  const secondsByCategory = emptyCategoryMap(categories)
+  let totalSeconds = 0
+  for (const s of sessions) {
+    totalSeconds += s.durationSeconds
+    if (s.categoryId in secondsByCategory) {
+      secondsByCategory[s.categoryId] += s.durationSeconds
+    } else {
+      secondsByCategory[s.categoryId] =
+        (secondsByCategory[s.categoryId] ?? 0) + s.durationSeconds
+    }
+  }
+  return { totalSeconds, secondsByCategory }
+}
+
+function monthKeyFromDateKey(dateKey: string): string {
+  return dateKey.slice(0, 7)
+}
+
+function addMonthsToKey(yearMonth: string, delta: number): string {
+  const [y, m] = yearMonth.split('-').map(Number)
+  const d = new Date(y, m - 1 + delta, 1)
+  const yy = d.getFullYear()
+  const mm = String(d.getMonth() + 1).padStart(2, '0')
+  return `${yy}-${mm}`
+}
+
+/** Godziny dzisiejszego dnia (0–23). */
+export function statsForDay(
+  sessions: Session[],
+  categories: Category[],
+  todayKey: string,
+): StatsBucket[] {
+  const daySessions = sessionsOnDate(sessions, todayKey)
+  const buckets: StatsBucket[] = []
+  for (let hour = 0; hour < 24; hour += 1) {
+    const inHour = daySessions.filter((s) => {
+      const h = new Date(s.endTimestamp).getHours()
+      return h === hour
+    })
+    const { totalSeconds, secondsByCategory } = accumulateSessions(
+      inHour,
+      categories,
+    )
+    buckets.push({
+      key: `${todayKey}T${String(hour).padStart(2, '0')}`,
+      label: String(hour),
+      totalSeconds,
+      secondsByCategory,
+    })
+  }
+  return buckets
+}
+
+/** Ostatnie 7 dni włącznie z dziś (od najstarszego). */
 export function lastSevenDays(
   sessions: Session[],
   categories: Category[],
   todayKey: string,
 ): DayBucket[] {
-  const result: DayBucket[] = []
+  return statsForWeek(sessions, categories, todayKey).map((b) => ({
+    date: b.key,
+    label: b.label,
+    secondsByCategory: b.secondsByCategory,
+    totalSeconds: b.totalSeconds,
+  }))
+}
+
+export function statsForWeek(
+  sessions: Session[],
+  categories: Category[],
+  todayKey: string,
+): StatsBucket[] {
+  const result: StatsBucket[] = []
   for (let i = 6; i >= 0; i -= 1) {
     const date = addDaysToKey(todayKey, -i)
     const daySessions = sessionsOnDate(sessions, date)
-    const secondsByCat: Record<string, number> = {}
-    let total = 0
-    for (const cat of categories) {
-      const sec = secondsByCategory(daySessions, cat.id)
-      secondsByCat[cat.id] = sec
-      total += sec
-    }
+    const { totalSeconds, secondsByCategory } = accumulateSessions(
+      daySessions,
+      categories,
+    )
     const d = parseLocalDateKey(date)
-    const label = d.toLocaleDateString('pl-PL', { weekday: 'short' })
     result.push({
-      date,
-      label,
-      secondsByCategory: secondsByCat,
-      totalSeconds: total,
+      key: date,
+      label: d.toLocaleDateString('pl-PL', { weekday: 'short' }),
+      totalSeconds,
+      secondsByCategory,
     })
   }
   return result
+}
+
+/** Ostatnie 30 dni włącznie z dziś. */
+export function statsForMonth(
+  sessions: Session[],
+  categories: Category[],
+  todayKey: string,
+): StatsBucket[] {
+  const result: StatsBucket[] = []
+  for (let i = 29; i >= 0; i -= 1) {
+    const date = addDaysToKey(todayKey, -i)
+    const daySessions = sessionsOnDate(sessions, date)
+    const { totalSeconds, secondsByCategory } = accumulateSessions(
+      daySessions,
+      categories,
+    )
+    const d = parseLocalDateKey(date)
+    result.push({
+      key: date,
+      label: String(d.getDate()),
+      totalSeconds,
+      secondsByCategory,
+    })
+  }
+  return result
+}
+
+/** Ostatnie 12 miesięcy kalendarzowych włącznie z bieżącym. */
+export function statsForYear(
+  sessions: Session[],
+  categories: Category[],
+  todayKey: string,
+): StatsBucket[] {
+  const currentMonth = monthKeyFromDateKey(todayKey)
+  const result: StatsBucket[] = []
+  for (let i = 11; i >= 0; i -= 1) {
+    const key = addMonthsToKey(currentMonth, -i)
+    const monthSessions = sessions.filter((s) =>
+      s.date.startsWith(`${key}-`),
+    )
+    const { totalSeconds, secondsByCategory } = accumulateSessions(
+      monthSessions,
+      categories,
+    )
+    const [y, m] = key.split('-').map(Number)
+    const d = new Date(y, m - 1, 1)
+    result.push({
+      key,
+      label: d.toLocaleDateString('pl-PL', { month: 'short' }),
+      totalSeconds,
+      secondsByCategory,
+    })
+  }
+  return result
+}
+
+export function statsBucketsForRange(
+  range: StatsRange,
+  sessions: Session[],
+  categories: Category[],
+  todayKey: string,
+): StatsBucket[] {
+  switch (range) {
+    case 'day':
+      return statsForDay(sessions, categories, todayKey)
+    case 'week':
+      return statsForWeek(sessions, categories, todayKey)
+    case 'month':
+      return statsForMonth(sessions, categories, todayKey)
+    case 'year':
+      return statsForYear(sessions, categories, todayKey)
+  }
+}
+
+export function sumBucketSeconds(buckets: StatsBucket[]): number {
+  return buckets.reduce((sum, b) => sum + b.totalSeconds, 0)
+}
+
+export function categoryTotalsFromBuckets(
+  buckets: StatsBucket[],
+  categories: Category[],
+): { categoryId: string; totalSeconds: number }[] {
+  const totals = emptyCategoryMap(categories)
+  for (const b of buckets) {
+    for (const [id, sec] of Object.entries(b.secondsByCategory)) {
+      totals[id] = (totals[id] ?? 0) + sec
+    }
+  }
+  return categories
+    .map((c) => ({ categoryId: c.id, totalSeconds: totals[c.id] ?? 0 }))
+    .filter((row) => row.totalSeconds > 0)
+}
+
+export const STATS_RANGE_META: Record<
+  StatsRange,
+  { title: string; note: string }
+> = {
+  day: {
+    title: 'Statystyki dnia',
+    note: 'Minuty według godziny zakończenia sesji, dziś',
+  },
+  week: {
+    title: 'Statystyki tygodnia',
+    note: 'Minuty łącznie, ostatnie 7 dni',
+  },
+  month: {
+    title: 'Statystyki miesiąca',
+    note: 'Minuty łącznie, ostatnie 30 dni',
+  },
+  year: {
+    title: 'Statystyki roku',
+    note: 'Minuty łącznie, ostatnie 12 miesięcy',
+  },
 }
 
 /** Co 60 minut = 1 roślina; limit DOM */

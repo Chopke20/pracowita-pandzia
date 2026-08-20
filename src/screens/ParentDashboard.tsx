@@ -1,15 +1,26 @@
 import { useMemo, useRef, useState } from 'react'
 import { useAppStore } from '../store/useAppStore'
 import {
+  categoryTotalsFromBuckets,
   formatMinutesLabel,
-  lastSevenDays,
+  STATS_RANGE_META,
+  statsBucketsForRange,
+  sumBucketSeconds,
   toLocalDateKey,
+  type StatsRange,
 } from '../utils/statistics'
 import styles from './ParentDashboard.module.css'
 
 interface ParentDashboardProps {
   onBack: () => void
 }
+
+const RANGE_TABS: { id: StatsRange; label: string }[] = [
+  { id: 'day', label: 'Dzień' },
+  { id: 'week', label: 'Tydzień' },
+  { id: 'month', label: 'Miesiąc' },
+  { id: 'year', label: 'Rok' },
+]
 
 export function ParentDashboard({ onBack }: ParentDashboardProps) {
   const categories = useAppStore((s) => s.categories)
@@ -25,6 +36,7 @@ export function ParentDashboard({ onBack }: ParentDashboardProps) {
   const importJson = useAppStore((s) => s.importJson)
   const updateSettings = useAppStore((s) => s.updateSettings)
 
+  const [statsRange, setStatsRange] = useState<StatsRange>('week')
   const [filterCategory, setFilterCategory] = useState<string>('all')
   const [editingId, setEditingId] = useState<string | null>(null)
   const [editMinutes, setEditMinutes] = useState('')
@@ -32,11 +44,28 @@ export function ParentDashboard({ onBack }: ParentDashboardProps) {
 
   const activeCategories = categories.filter((c) => !c.archived)
   const todayKey = useMemo(() => toLocalDateKey(Date.now()), [])
-  const week = useMemo(
-    () => lastSevenDays(sessions, activeCategories, todayKey),
-    [sessions, activeCategories, todayKey],
+
+  const buckets = useMemo(
+    () => statsBucketsForRange(statsRange, sessions, activeCategories, todayKey),
+    [statsRange, sessions, activeCategories, todayKey],
   )
-  const maxSeconds = Math.max(1, ...week.map((d) => d.totalSeconds))
+  const rangeTotal = sumBucketSeconds(buckets)
+  const maxSeconds = Math.max(1, ...buckets.map((b) => b.totalSeconds))
+  const byCategory = useMemo(
+    () => categoryTotalsFromBuckets(buckets, activeCategories),
+    [buckets, activeCategories],
+  )
+  const chartBuckets =
+    statsRange === 'day'
+      ? buckets.filter((b) => b.totalSeconds > 0)
+      : buckets
+  const chartMax = Math.max(
+    1,
+    ...chartBuckets.map((b) => b.totalSeconds),
+    maxSeconds,
+  )
+  const meta = STATS_RANGE_META[statsRange]
+  const visibleBars = statsRange === 'day' ? chartBuckets : buckets
 
   const filteredSessions = sessions.filter(
     (s) => filterCategory === 'all' || s.categoryId === filterCategory,
@@ -77,33 +106,96 @@ export function ParentDashboard({ onBack }: ParentDashboardProps) {
       </header>
 
       <section className={styles.section}>
-        <h2>Statystyki tygodnia</h2>
-        <div className={styles.chart}>
-          {week.map((day) => (
-            <div key={day.date} className={styles.barCol}>
+        <h2>{meta.title}</h2>
+        <div className={styles.rangeTabs} role="tablist" aria-label="Zakres">
+          {RANGE_TABS.map((tab) => (
+            <button
+              key={tab.id}
+              type="button"
+              role="tab"
+              aria-selected={statsRange === tab.id}
+              className={
+                statsRange === tab.id ? styles.rangeTabActive : styles.rangeTab
+              }
+              onClick={() => setStatsRange(tab.id)}
+            >
+              {tab.label}
+            </button>
+          ))}
+        </div>
+
+        <p className={styles.rangeTotal}>
+          Razem: <strong>{formatMinutesLabel(rangeTotal)}</strong>
+        </p>
+
+        <div
+          className={`${styles.chart} ${
+            statsRange === 'month' || statsRange === 'day'
+              ? styles.chartDense
+              : ''
+          }`}
+        >
+          {visibleBars.length === 0 && (
+            <p className={styles.emptyChart}>Brak aktywności w tym zakresie.</p>
+          )}
+          {visibleBars.map((bucket) => (
+            <div key={bucket.key} className={styles.barCol}>
               <span className={styles.barValue}>
-                {Math.round(day.totalSeconds / 60)}
+                {Math.round(bucket.totalSeconds / 60)}
               </span>
               <div className={styles.barTrack}>
                 <div
                   className={styles.barFill}
                   style={{
-                    height: `${Math.round((day.totalSeconds / maxSeconds) * 100)}%`,
+                    height: `${Math.round(
+                      (bucket.totalSeconds / chartMax) * 100,
+                    )}%`,
                   }}
                 />
               </div>
-              <span className={styles.barLabel}>{day.label}</span>
+              <span className={styles.barLabel}>{bucket.label}</span>
             </div>
           ))}
         </div>
-        <p className={styles.chartNote}>Minuty łącznie, ostatnie 7 dni</p>
-        <ul className={styles.dayList}>
-          {week.map((day) => (
-            <li key={`list-${day.date}`}>
-              <strong>{day.date}</strong>: {formatMinutesLabel(day.totalSeconds)}
-            </li>
-          ))}
-        </ul>
+        <p className={styles.chartNote}>{meta.note}</p>
+
+        {byCategory.length > 0 && (
+          <>
+            <h3 className={styles.subheading}>Według kategorii</h3>
+            <ul className={styles.dayList}>
+              {byCategory.map((row) => {
+                const cat = activeCategories.find((c) => c.id === row.categoryId)
+                return (
+                  <li key={row.categoryId}>
+                    <strong>
+                      {cat?.emoji} {cat?.name ?? row.categoryId}
+                    </strong>
+                    : {formatMinutesLabel(row.totalSeconds)}
+                  </li>
+                )
+              })}
+            </ul>
+          </>
+        )}
+
+        {statsRange !== 'day' && (
+          <>
+            <h3 className={styles.subheading}>Szczegóły</h3>
+            <ul className={`${styles.dayList} ${styles.detailList}`}>
+              {buckets
+                .filter((b) => b.totalSeconds > 0)
+                .map((bucket) => (
+                  <li key={`list-${bucket.key}`}>
+                    <strong>{bucket.key}</strong>:{' '}
+                    {formatMinutesLabel(bucket.totalSeconds)}
+                  </li>
+                ))}
+              {buckets.every((b) => b.totalSeconds === 0) && (
+                <li>Brak zapisanych minut.</li>
+              )}
+            </ul>
+          </>
+        )}
       </section>
 
       <section className={styles.section}>
