@@ -106,7 +106,8 @@
 }
 
 .chartDense .barValue {
-  font-size: 0.62rem;
+  font-size: 0.55rem;
+  letter-spacing: -0.02em;
 }
 
 .chartDense .barLabel {

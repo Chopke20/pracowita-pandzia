@@ -19,16 +19,9 @@ export function formatDuration(totalSeconds: number): string {
   return `${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`
 }
 
-/**
- * Czas dla rodzica w jednostkach, nie w zegarze — "45 min" zamiast "45:00",
- * które łatwo pomylić z 45 sekundami.
- */
+/** Czas w statystykach: minuty i sekundy (np. 14:35, powyżej godziny 01:07:35). */
 export function formatMinutesLabel(totalSeconds: number): string {
-  const minutes = Math.round(Math.max(0, totalSeconds) / 60)
-  if (minutes < 60) return `${minutes} min`
-  const hours = Math.floor(minutes / 60)
-  const rest = minutes % 60
-  return rest === 0 ? `${hours} h` : `${hours} h ${rest} min`
+  return formatDuration(totalSeconds)
 }
 
 export function secondsBetween(start: number, end: number): number {
@@ -71,6 +64,7 @@ export function minutesByCategory(sessions: Session[], categoryId: string): numb
 export interface GoalProgress {
   categoryId: string
   goalMinutes: number
+  doneSeconds: number
   doneMinutes: number
   ratio: number
   achieved: boolean
@@ -99,6 +93,7 @@ export function goalProgressForDay(
     return {
       categoryId: goal.categoryId,
       goalMinutes: goal.minutes,
+      doneSeconds,
       doneMinutes,
       ratio,
       achieved: goal.minutes > 0 && doneMinutes >= goal.minutes,
@@ -387,19 +382,19 @@ export const STATS_RANGE_META: Record<
 > = {
   day: {
     title: 'Statystyki dnia',
-    note: 'Minuty według godziny zakończenia sesji, dziś',
+    note: 'Czas w formacie min:s według godziny zakończenia sesji, dziś',
   },
   week: {
     title: 'Statystyki tygodnia',
-    note: 'Minuty łącznie, bieżący tydzień (poniedziałek–niedziela)',
+    note: 'Czas w formacie min:s, bieżący tydzień (poniedziałek–niedziela)',
   },
   month: {
     title: 'Statystyki miesiąca',
-    note: 'Minuty łącznie, bieżący miesiąc od 1. dnia',
+    note: 'Czas w formacie min:s, bieżący miesiąc od 1. dnia',
   },
   year: {
     title: 'Statystyki roku',
-    note: 'Minuty łącznie, ostatnie 12 miesięcy',
+    note: 'Czas w formacie min:s, ostatnie 12 miesięcy',
   },
 }
 

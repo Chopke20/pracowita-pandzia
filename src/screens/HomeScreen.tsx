@@ -18,6 +18,7 @@ import { useAppStore } from '../store/useAppStore'
 import type { PandaMood } from '../types'
 import {
   computeStreak,
+  formatDuration,
   fullMinutesFromSeconds,
   goalProgressForDay,
   plantCountFromTotalSeconds,
@@ -237,7 +238,7 @@ export function HomeScreen({ onOpenBadges, onOpenParent }: HomeScreenProps) {
                   />
                 </div>
                 <span className={styles.goalMeta}>
-                  {g.doneMinutes}/{g.goalMinutes} min
+                  {formatDuration(g.doneSeconds)}/{g.goalMinutes} min
                 </span>
               </div>
             )

@@ -115,12 +115,12 @@ describe('statistics / timer math', () => {
     expect(toLocalDateKey(d.getTime(), d)).toBe('2026-08-20')
   })
 
-  it('labels durations in units instead of clock format', () => {
-    expect(formatMinutesLabel(0)).toBe('0 min')
-    expect(formatMinutesLabel(45 * 60)).toBe('45 min')
-    expect(formatMinutesLabel(60 * 60)).toBe('1 h')
-    expect(formatMinutesLabel(67 * 60)).toBe('1 h 7 min')
-    expect(formatMinutesLabel(-10)).toBe('0 min')
+  it('labels durations as minutes and seconds', () => {
+    expect(formatMinutesLabel(0)).toBe('00:00')
+    expect(formatMinutesLabel(45 * 60)).toBe('45:00')
+    expect(formatMinutesLabel(45 * 60 + 23)).toBe('45:23')
+    expect(formatMinutesLabel(67 * 60 + 5)).toBe('01:07:05')
+    expect(formatMinutesLabel(-10)).toBe('00:00')
   })
 
   it('includes live session seconds in goal progress', () => {

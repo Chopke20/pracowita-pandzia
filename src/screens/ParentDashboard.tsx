@@ -141,7 +141,7 @@ export function ParentDashboard({ onBack }: ParentDashboardProps) {
           {visibleBars.map((bucket) => (
             <div key={bucket.key} className={styles.barCol}>
               <span className={styles.barValue}>
-                {Math.round(bucket.totalSeconds / 60)}
+                {formatMinutesLabel(bucket.totalSeconds)}
               </span>
               <div className={styles.barTrack}>
                 <div
