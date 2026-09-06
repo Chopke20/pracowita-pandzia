@@ -31,7 +31,8 @@
 }
 
 .celebrating .img {
-  animation: cheer 0.8s ease-in-out 3;
+  /* Podskoki przez cały czas trwania celebracji (nie tylko 3 razy) */
+  animation: cheer 0.75s ease-in-out infinite;
 }
 
 @keyframes breathe {

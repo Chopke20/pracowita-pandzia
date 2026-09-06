@@ -34,6 +34,9 @@ interface HomeScreenProps {
   onOpenParent: () => void
 }
 
+/** Jak długo Pandzia świętuje po zdobyciu celu (obrazek + podskoki) */
+const CELEBRATION_MS = 6000
+
 export function HomeScreen({ onOpenBadges, onOpenParent }: HomeScreenProps) {
   const categories = useAppStore((s) => s.categories)
   const sessions = useAppStore((s) => s.sessions)
@@ -55,6 +58,26 @@ export function HomeScreen({ onOpenBadges, onOpenParent }: HomeScreenProps) {
   const [mood, setMood] = useState<PandaMood>('idle')
   const announcedGoalsRef = useRef<Set<string>>(new Set())
   const progressAnnouncedRef = useRef<Set<number>>(new Set())
+  const celebrateTimeoutRef = useRef<number | null>(null)
+
+  const clearCelebrateTimeout = () => {
+    if (celebrateTimeoutRef.current !== null) {
+      window.clearTimeout(celebrateTimeoutRef.current)
+      celebrateTimeoutRef.current = null
+    }
+  }
+
+  const startCelebration = (after: PandaMood) => {
+    setMood('celebrating')
+    setMessage(getGoalMessage())
+    clearCelebrateTimeout()
+    celebrateTimeoutRef.current = window.setTimeout(() => {
+      setMood(after)
+      celebrateTimeoutRef.current = null
+    }, CELEBRATION_MS)
+  }
+
+  useEffect(() => () => clearCelebrateTimeout(), [])
 
   const timer = useTimer()
 
@@ -120,15 +143,12 @@ export function HomeScreen({ onOpenBadges, onOpenParent }: HomeScreenProps) {
     )
     if (!hit) return
     announcedGoalsRef.current.add(key)
-    setMood('celebrating')
-    setMessage(getGoalMessage())
-    window.setTimeout(() => {
-      setMood((current) => (current === 'celebrating' ? 'working' : current))
-    }, 2800)
+    startCelebration('working')
   }, [progress, timer.isRunning, timer.activeSession, todayKey])
 
   const handleStart = () => {
     if (!selectedId) return
+    clearCelebrateTimeout()
     timer.start(selectedId)
     setMood('working')
     setMessage(getStartMessage(selectedId))
@@ -139,8 +159,6 @@ export function HomeScreen({ onOpenBadges, onOpenParent }: HomeScreenProps) {
     if (!session) return
     const shoots =
       fullMinutesFromSeconds(session.durationSeconds) * settings.shootsPerMinute
-    setMood('idle')
-    setMessage(getStopMessage(settings.childName, shoots))
 
     // Sprawdź cele po zapisaniu sesji
     const nextSessions = useAppStore.getState().sessions
@@ -152,11 +170,28 @@ export function HomeScreen({ onOpenBadges, onOpenParent }: HomeScreenProps) {
       announcedGoalsRef.current.add(key)
       return true
     })
+
     if (newlyAchieved.length) {
-      setMood('celebrating')
-      setMessage(getGoalMessage())
-      window.setTimeout(() => setMood('idle'), 2800)
+      // Nie ustawiamy idle — świętowanie ma trwać pełne CELEBRATION_MS
+      startCelebration('idle')
+      return
     }
+
+    // Jeśli właśnie świętujemy (cel złapany w trakcie sesji), nie ucinaj
+    // animacji przez STOP — dokończ celebrację, potem idle.
+    if (mood === 'celebrating') {
+      clearCelebrateTimeout()
+      setMessage(getStopMessage(settings.childName, shoots))
+      celebrateTimeoutRef.current = window.setTimeout(() => {
+        setMood('idle')
+        celebrateTimeoutRef.current = null
+      }, CELEBRATION_MS)
+      return
+    }
+
+    clearCelebrateTimeout()
+    setMood('idle')
+    setMessage(getStopMessage(settings.childName, shoots))
   }
 
   const handleAddCategory = (input: {

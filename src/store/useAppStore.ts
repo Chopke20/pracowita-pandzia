@@ -50,6 +50,12 @@ interface AppStore extends AppData {
     patch: Partial<Pick<Session, 'categoryId' | 'durationSeconds' | 'date'>>,
   ) => void
   deleteSession: (id: string) => void
+  /** Ręczny wpis rodzica (np. czytanie bez włączonej Pandzi). */
+  addManualSession: (input: {
+    categoryId: string
+    date: string
+    durationSeconds: number
+  }) => Session | null
 
   exportJson: () => string
   importJson: (json: string) => void
@@ -216,6 +222,30 @@ export const useAppStore = create<AppStore>((set, get) => ({
   deleteSession: (id) => {
     set({ sessions: get().sessions.filter((s) => s.id !== id) })
     get().persist()
+  },
+
+  addManualSession: ({ categoryId, date, durationSeconds }) => {
+    const cat = get().categories.find((c) => c.id === categoryId && !c.archived)
+    if (!cat) return null
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return null
+    const seconds = Math.max(0, Math.floor(durationSeconds))
+    if (seconds <= 0) return null
+
+    // Timestampy syntetyczne w wybranym dniu — ważne do statystyk godzinowych
+    const [y, m, d] = date.split('-').map(Number)
+    const endTimestamp = new Date(y, m - 1, d, 12, 0, 0).getTime()
+    const startTimestamp = endTimestamp - seconds * 1000
+    const session: Session = {
+      id: createId('manual'),
+      categoryId,
+      startTimestamp,
+      endTimestamp,
+      durationSeconds: seconds,
+      date,
+    }
+    set({ sessions: [session, ...get().sessions] })
+    get().persist()
+    return session
   },
 
   exportJson: () => exportAppDataJson(snapshot(get())),

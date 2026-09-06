@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useAppStore } from '../store/useAppStore'
 import { secondsBetween } from '../utils/statistics'
+import { useWakeLock } from './useWakeLock'
 
 export type PendingResumeAction = 'ask' | null
 
@@ -17,6 +18,10 @@ export function useTimer() {
   const [elapsedSeconds, setElapsedSeconds] = useState(0)
   const [pendingResume, setPendingResume] = useState<boolean>(false)
   const checkedResumeRef = useRef(false)
+
+  const isRunning = Boolean(activeSession) && !pendingResume
+  // iPad nie powinien sam gasnąć ekranu podczas liczenia czasu
+  useWakeLock(isRunning)
 
   const recalculate = useCallback(() => {
     const active = useAppStore.getState().activeSession
@@ -104,7 +109,7 @@ export function useTimer() {
   }, [discardActiveSession])
 
   return {
-    isRunning: Boolean(activeSession) && !pendingResume,
+    isRunning,
     hasActiveSession: Boolean(activeSession),
     activeSession,
     elapsedSeconds,

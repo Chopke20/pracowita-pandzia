@@ -262,4 +262,25 @@ describe('store session atomicity', () => {
       startedAt: 5_000,
     })
   })
+
+  it('adds a manual session for a chosen day', async () => {
+    const { useAppStore } = await import('../store/useAppStore')
+    useAppStore.getState().hydrate()
+    const session = useAppStore.getState().addManualSession({
+      categoryId: 'reading',
+      date: '2026-09-01',
+      durationSeconds: 20 * 60 + 15,
+    })
+    expect(session).not.toBeNull()
+    expect(session?.date).toBe('2026-09-01')
+    expect(session?.durationSeconds).toBe(1215)
+    expect(useAppStore.getState().sessions[0]?.id).toBe(session?.id)
+    expect(
+      useAppStore.getState().addManualSession({
+        categoryId: 'reading',
+        date: 'bad',
+        durationSeconds: 60,
+      }),
+    ).toBeNull()
+  })
 })

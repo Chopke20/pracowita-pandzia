@@ -22,6 +22,10 @@ const RANGE_TABS: { id: StatsRange; label: string }[] = [
   { id: 'year', label: 'Rok' },
 ]
 
+function todayDateKey() {
+  return toLocalDateKey(Date.now())
+}
+
 export function ParentDashboard({ onBack }: ParentDashboardProps) {
   const categories = useAppStore((s) => s.categories)
   const sessions = useAppStore((s) => s.sessions)
@@ -32,6 +36,7 @@ export function ParentDashboard({ onBack }: ParentDashboardProps) {
   const updateCategory = useAppStore((s) => s.updateCategory)
   const deleteSession = useAppStore((s) => s.deleteSession)
   const updateSession = useAppStore((s) => s.updateSession)
+  const addManualSession = useAppStore((s) => s.addManualSession)
   const exportJson = useAppStore((s) => s.exportJson)
   const importJson = useAppStore((s) => s.importJson)
   const updateSettings = useAppStore((s) => s.updateSettings)
@@ -40,10 +45,17 @@ export function ParentDashboard({ onBack }: ParentDashboardProps) {
   const [filterCategory, setFilterCategory] = useState<string>('all')
   const [editingId, setEditingId] = useState<string | null>(null)
   const [editMinutes, setEditMinutes] = useState('')
+  const [manualDate, setManualDate] = useState(todayDateKey)
+  const [manualCategoryId, setManualCategoryId] = useState('')
+  const [manualMinutes, setManualMinutes] = useState('15')
+  const [manualSeconds, setManualSeconds] = useState('0')
+  const [manualMessage, setManualMessage] = useState<string | null>(null)
   const fileRef = useRef<HTMLInputElement>(null)
 
   const activeCategories = categories.filter((c) => !c.archived)
-  const todayKey = useMemo(() => toLocalDateKey(Date.now()), [])
+  const todayKey = useMemo(() => todayDateKey(), [])
+  const selectedManualCategory =
+    manualCategoryId || activeCategories[0]?.id || ''
 
   const buckets = useMemo(
     () => statsBucketsForRange(statsRange, sessions, activeCategories, todayKey),
@@ -94,6 +106,37 @@ export function ParentDashboard({ onBack }: ParentDashboardProps) {
     } catch {
       alert('Nie udało się wczytać pliku.')
     }
+  }
+
+  const handleAddManual = () => {
+    const minutes = Math.max(0, Math.floor(Number(manualMinutes) || 0))
+    const seconds = Math.min(
+      59,
+      Math.max(0, Math.floor(Number(manualSeconds) || 0)),
+    )
+    const durationSeconds = minutes * 60 + seconds
+    if (!selectedManualCategory) {
+      setManualMessage('Wybierz kategorię.')
+      return
+    }
+    if (durationSeconds <= 0) {
+      setManualMessage('Podaj czas większy niż 0.')
+      return
+    }
+    const created = addManualSession({
+      categoryId: selectedManualCategory,
+      date: manualDate,
+      durationSeconds,
+    })
+    if (!created) {
+      setManualMessage('Nie udało się dodać wpisu.')
+      return
+    }
+    setManualMessage(
+      `Dodano ${formatMinutesLabel(durationSeconds)} · ${categoryName(created.categoryId)} · ${created.date}`,
+    )
+    setManualMinutes('15')
+    setManualSeconds('0')
   }
 
   return (
@@ -265,6 +308,66 @@ export function ParentDashboard({ onBack }: ParentDashboardProps) {
             </li>
           ))}
         </ul>
+      </section>
+
+      <section className={styles.section}>
+        <h2>Dodaj czas ręcznie</h2>
+        <p className={styles.note}>
+          Gdy Pandzia nie była włączona, ale chcesz zaliczyć np. czytanie —
+          wybierz dzień, kategorię i czas.
+        </p>
+        <div className={styles.manualForm}>
+          <label className={styles.manualField}>
+            Dzień
+            <input
+              type="date"
+              value={manualDate}
+              max={todayKey}
+              onChange={(e) => setManualDate(e.target.value)}
+            />
+          </label>
+          <label className={styles.manualField}>
+            Kategoria
+            <select
+              value={selectedManualCategory}
+              onChange={(e) => setManualCategoryId(e.target.value)}
+            >
+              {activeCategories.map((c) => (
+                <option key={c.id} value={c.id}>
+                  {c.emoji} {c.name}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label className={styles.manualField}>
+            Minuty
+            <input
+              type="number"
+              min={0}
+              max={600}
+              value={manualMinutes}
+              onChange={(e) => setManualMinutes(e.target.value)}
+            />
+          </label>
+          <label className={styles.manualField}>
+            Sekundy
+            <input
+              type="number"
+              min={0}
+              max={59}
+              value={manualSeconds}
+              onChange={(e) => setManualSeconds(e.target.value)}
+            />
+          </label>
+        </div>
+        <button
+          type="button"
+          className={styles.manualSubmit}
+          onClick={handleAddManual}
+        >
+          Dodaj do historii
+        </button>
+        {manualMessage && <p className={styles.manualFeedback}>{manualMessage}</p>}
       </section>
 
       <section className={styles.section}>
